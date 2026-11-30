@@ -91,7 +91,7 @@ m_ug = m_array * 1e9
 a_um = ice_a_array * 1e6
 c_um = ice_c_array * 1e6
 
-with open("habit_vs_T_libcloud.csv", mode="w", newline="") as file:
+with open("data/habit_vs_T_libcloud.csv", mode="w", newline="") as file:
     writer = csv.writer(file)
     writer.writerow(["T[K]", "m[ug]", "a[um]", "c[um]", "phi", "rho[kg/m3]"])
     for i in range(len(T_array)):
