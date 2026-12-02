@@ -953,8 +953,21 @@ int main() {
     opts_init.dt = dt;
     opts_init.nx = nx; opts_init.ny = ny; opts_init.nz = nz;
     opts_init.dx = dx; opts_init.dy = dy; opts_init.dz = dz;
-    opts_init.dry_distros = {{0.04e-6, 60e6}};  // 40 nm mode
-    opts_init.kappa = 0.61;
+    // 40 nm lognormal mode, n(ln(rd)) @ STP [1/m^3]
+    struct lognormal_t : libcloudphxx::common::unary_function<double>
+    {
+        double funval(const double lnr) const
+        {
+            const double mean_r = 0.04e-6, stdev = 1.4, n_tot = 60e6;
+            return n_tot * exp(-pow((lnr - log(mean_r)), 2) / 2 / pow(log(stdev), 2))
+                   / log(stdev) / sqrt(2 * M_PI);
+        }
+    };
+    // key: kappa, soluble_fraction, sd_conc, sd_const_multi
+    opts_init.dry_distros.emplace(
+        std::make_tuple(0.61, 1., 64ull, 0ull),
+        std::make_shared<lognormal_t>()
+    );
     
     // Create particle system
     auto particles = libcloudphxx::lgrngn::factory<double>(

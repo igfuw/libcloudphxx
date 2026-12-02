@@ -44,7 +44,7 @@ rv   = 1. * np.ones((1,))
 rhod  = 1.22419 * np.ones((1,))
 diss_rate = epsilon * np.ones((1,))
 
-opts_init.dry_distros = {(0., 1024, 0):expvolumelnr}
+opts_init.dry_distros = {(0., 1., 1024, 0):expvolumelnr}
 
 Opts = lgrngn.opts_t()
 Opts.adve = False

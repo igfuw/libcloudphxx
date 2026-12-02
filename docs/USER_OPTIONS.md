@@ -135,6 +135,7 @@ These options are set once at initialization and cannot be changed during the si
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
+| `dry_distros[].sd_conc` | `unsigned long long` | `0` | Number of super-droplets per grid cell initialized from the distribution; cannot be used with that distribution's `sd_const_multi` |
 | `dry_distros[].sd_const_multi` | `unsigned long long` | `0` | Constant multiplicity for the distribution; cannot be used with that distribution's `sd_conc` |
 | `n_sd_max` | `unsigned long long` | `0` | Maximum number of super-droplets in the system (should account for sources) |
 | `sd_conc_large_tail` | `bool` | `false` | Add more SDs to better represent large tail of the distribution |
@@ -389,14 +390,18 @@ opts_init.kernel = libcloudphxx::lgrngn::kernel_t::geometric;
 opts_init.terminal_velocity = libcloudphxx::lgrngn::vt_t::beard;
 
 // Define aerosol distribution
-auto lognormal = [](double lnr) {
-  double mean_r = 0.04e-6;
-  double stdev = 1.4;
-  double n_tot = 60e6;
-  return n_tot * exp(-pow((lnr - log(mean_r)), 2) / 2 / pow(log(stdev), 2))
-         / log(stdev) / sqrt(2 * M_PI);
+struct lognormal_t : libcloudphxx::common::unary_function<double>
+{
+  double funval(const double lnr) const
+  {
+    double mean_r = 0.04e-6;
+    double stdev = 1.4;
+    double n_tot = 60e6;
+    return n_tot * exp(-pow((lnr - log(mean_r)), 2) / 2 / pow(log(stdev), 2))
+           / log(stdev) / sqrt(2 * M_PI);
+  }
 };
-opts_init.dry_distros[{0.61, 1., 64, 0}] = std::make_shared<decltype(lognormal)>(lognormal); // kappa, soluble_fraction, sd_conc, sd_const_multi
+opts_init.dry_distros[{0.61, 1., 64, 0}] = std::make_shared<lognormal_t>(); // kappa, soluble_fraction, sd_conc, sd_const_multi
 
 // Runtime options (can change each step)
 libcloudphxx::lgrngn::opts_t<double> opts;

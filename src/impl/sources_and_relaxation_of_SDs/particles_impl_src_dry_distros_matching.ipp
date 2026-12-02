@@ -54,6 +54,8 @@ namespace libcloudphxx
       assert(std::get<1>(p_sdd->first) == 1); // partial solubility in matching source not implemented yet
       if(get<3>(p_sdd->first) > 0)
         throw std::runtime_error("libcloudph++: constant multiplicity source distributions are only supported with src_t::simple");
+      if(get<2>(p_sdd->first) <= 0)
+        throw std::runtime_error("libcloudph++: matching source distributions require sd_conc > 0");
 
       // add the source only once every number of steps
       assert(get<4>(p_sdd->first) > 0);

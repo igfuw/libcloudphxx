@@ -286,13 +286,13 @@ void setopts_micro(
 
   rt_params.async = vm["async"].as<bool>();
 
-  rt_params.cloudph_opts_init.sd_conc = vm["sd_conc"].as<unsigned long long>();
+  const unsigned long long sd_conc = vm["sd_conc"].as<unsigned long long>();
   rt_params.cloudph_opts_init.nx = nx;
   rt_params.cloudph_opts_init.nz = nz;
   if (backend_str == "multi_CUDA")
-    rt_params.cloudph_opts_init.n_sd_max = 1.5 * nx *  nz * rt_params.cloudph_opts_init.sd_conc;
+    rt_params.cloudph_opts_init.n_sd_max = 1.5 * nx *  nz * sd_conc;
   else
-    rt_params.cloudph_opts_init.n_sd_max = nx *  nz * rt_params.cloudph_opts_init.sd_conc;
+    rt_params.cloudph_opts_init.n_sd_max = nx *  nz * sd_conc;
  
 /*
   boost::assign::ptr_map_insert<
@@ -306,7 +306,7 @@ void setopts_micro(
 */
 
   rt_params.cloudph_opts_init.dry_distros.emplace(
-    libcloudphxx::lgrngn::kappa_soluble_fraction_t<config::real_t>{setup.kappa, setup.soluble_fraction},
+    std::make_tuple(config::real_t(setup.kappa), config::real_t(setup.soluble_fraction), sd_conc, 0ull), // kappa, soluble_fraction, sd_conc, sd_const_multi
     std::make_shared<config::log_dry_radii<config::real_t>> (setup)
   );
 
