@@ -54,16 +54,11 @@ namespace libcloudphxx
       {
         // quasi-spherical small crystals: Gamma = 1 if 2*max(a,c) < 10 um
         const quantity<si::length, real_t> Dmax = real_t(2) * (a > c ? a : c);
-        if (Dmax < real_t(1e-5) * si::meters) return real_t(1);
+        if (Dmax < real_t(10e-6) * si::meters) return real_t(1);
 
         const real_t T_deg = (T - real_t(273.15) * si::kelvin) / si::kelvin;
 
-        // nearest table entry
-        int n = int(real_t(1.375) - real_t(4) * T_deg + real_t(0.5));
-        if (n < 1)   n = 1;
-        if (n > 121) n = 121;
-
-        return detail::inherent_growth_ratio_table<real_t>(n - 1);
+        return detail::inherent_growth_ratio_Chen_Lamb<real_t>(T_deg);
       }
 
 
@@ -121,6 +116,7 @@ namespace libcloudphxx
       const quantity<si::temperature, real_t> T,      // ambient temperature
       const quantity<si::dimensionless, real_t> RH_i  // p_v/p_vsi
       ) {
+        // planar branching threshold a >= 100 um
         if (growth_ratio(T,a,c) < real_t(1) && a < real_t(1e-4) * si::meters) return moist_air::rho_i_true<real_t>();
 
         using moist_air::R_v;
